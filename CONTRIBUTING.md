@@ -114,3 +114,6 @@ If you discover a potential security issue in this project we ask that you notif
 
 See the [LICENSE](LICENSE) file for our project's licensing. When contributing code, make sure there are no copyright
 headers - the code is available for users to copy into their own apps.
+
+If your change adds, removes, or updates a dependency the Docker image or Lambda layer installs, update its
+attribution as described in [attribution/README.md](attribution/README.md#updating-dependency-attribution).
