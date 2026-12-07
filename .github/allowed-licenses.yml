@@ -11,7 +11,6 @@ allow-licenses:
   - curl
   - ISC
   - JSON
-  - MIT
   - NTP
   - OLDAP-2.8
   - OpenSSL
