@@ -6,7 +6,7 @@
     "Name": "LLVM libunwind (linked by Rust std)",
     "NoticeText": "UNKNOWN",
     "URL": "https://github.com/llvm/llvm-project",
-    "Version": "1.89.0"
+    "Version": "9.89.0"
   },
   {
     "Author": "Kirill Simonov",
