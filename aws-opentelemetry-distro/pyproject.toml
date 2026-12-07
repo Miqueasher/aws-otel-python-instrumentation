@@ -82,7 +82,7 @@ dependencies = [
   "opentelemetry-instrumentation-urllib3 == 0.66b2",
   "opentelemetry-instrumentation-wsgi == 0.66b2",
   "opentelemetry-instrumentation-cassandra == 0.66b2",
-  "cachetools == 6.2.4",
+  "cachetools == 6.2.6",
   "urllib3 >= 2.7.0; python_version >= '3.10'",
   # Imported directly by the X-Ray remote sampler, the SigV4 AwsAuthSession used by the AWS OTLP exporters and
   # Dynamic Instrumentation. No longer a transitive dependency since opentelemetry-exporter-otlp-proto-http 1.45.0.
