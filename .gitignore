@@ -78,3 +78,6 @@ examples/**/build/
 
 # Lambda invoke output
 response.json
+
+# scripts/generate_dependency_attribution.sh work directory
+.temp_attribution/
