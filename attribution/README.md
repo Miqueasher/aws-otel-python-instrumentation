@@ -87,6 +87,9 @@ compiled (for example a Rust crate linked into `/bin/cp`), tell the user before 
 - An upstream release of an unpinned transitive dependency can change what the image and layer install, including
   adding a package, without any PR. From then on the drift check fails every PR until someone regenerates and commits
   the file. The nightly regenerates only when it bumps a pin.
+- When the Dockerfile's Rust image moves to a new Rust release, the generator stops with "no verified musl version"
+  until `MUSL_FOR_RUST` in `scripts/attribution/scan_rust.py` has an entry for it (check the toolchain's
+  self-contained `libc.a`). Until then every PR fails.
 - The generator scans the Docker image's install (Python 3.11). The Lambda layer (Python 3.14) installs a subset of the
   same packages, but nothing checks that it resolves the same versions.
 

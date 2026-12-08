@@ -23,7 +23,7 @@ cd "$WORK/cp-utility"
 
 # Prebuilt cargo-about, pinned by hash (its releases have no signed attestations).
 RELEASES=https://github.com/EmbarkStudios/cargo-about/releases/download
-curl -sSfL -o "$WORK/cargo-about.tgz" \
+curl -sSfL --retry 3 --retry-delay 5 -o "$WORK/cargo-about.tgz" \
   "$RELEASES/$CARGO_ABOUT_VERSION/cargo-about-$CARGO_ABOUT_VERSION-$(uname -m)-unknown-linux-musl.tar.gz"
 echo "$CARGO_ABOUT_SHA256  $WORK/cargo-about.tgz" | sha256sum -c - > /dev/null
 tar -xzf "$WORK/cargo-about.tgz" -C "$WORK"

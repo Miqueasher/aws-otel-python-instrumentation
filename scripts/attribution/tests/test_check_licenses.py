@@ -128,9 +128,12 @@ class Main(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("::warning::unknown license or license text: b 1.0 UNKNOWN https://example.com", out)
 
-    def test_bom_entries_are_skipped(self):
+    def test_bom_entries_are_skipped_and_logged(self):
         code, out = self.run_main([dep("x-bom", "UNKNOWN"), dep("x-bom-alpha", "UNKNOWN"), dep("a")])
-        self.assertEqual((code, out), (0, ""))
+        self.assertEqual(code, 0)
+        self.assertIn("skipped (BOM, no code): x-bom 1.0", out)
+        self.assertIn("skipped (BOM, no code): x-bom-alpha 1.0", out)
+        self.assertNotIn("::error::", out)
 
     def test_no_dependencies_fails(self):
         for deps in ([], [dep("x-bom")]):

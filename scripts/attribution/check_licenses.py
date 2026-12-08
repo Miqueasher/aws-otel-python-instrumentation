@@ -83,12 +83,16 @@ def describe(d):
 
 def main(config_path, attribution_path, warn_unknown=False):
     allowed = load_allowed(config_path)
-    deps = json.loads(Path(attribution_path).read_text(encoding="utf-8"))
-    deps = sorted((d for d in deps if not d["Name"].endswith(("-bom", "-bom-alpha"))), key=lambda d: d["Name"].lower())
+    deps = sorted(json.loads(Path(attribution_path).read_text(encoding="utf-8")), key=lambda d: d["Name"].lower())
+    # Maven BOMs only pin versions and contain no code. Logged so that a real package with such a name is noticed.
+    boms = [d for d in deps if d["Name"].endswith(("-bom", "-bom-alpha"))]
+    for d in boms:
+        print(f"skipped (BOM, no code): {d['Name']} {d['Version']}")
+    deps = [d for d in deps if d not in boms]
     if not deps:
         print(f"::error::no dependencies found: {attribution_path}")
         return 1
-    # A package listed under several licenses (Java's report) passes if any of them is allowed.
+    # A package can be listed once per license it is offered under; it passes if any of them is allowed.
     passing = {(d["Name"], d["Version"]) for d in deps if is_allowed(d["License"], allowed)}
     unknown = [d for d in deps if d["License"] == "UNKNOWN" or d["LicenseText"] == "UNKNOWN"]
     disallowed = [d for d in deps if d["License"] != "UNKNOWN" and (d["Name"], d["Version"]) not in passing]

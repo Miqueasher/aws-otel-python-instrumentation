@@ -213,6 +213,9 @@ jobs:
           if ! git diff --quiet -- attribution/DEPENDENCY_ATTRIBUTION; then
             echo "::error::committed file differs from regeneration: attribution/DEPENDENCY_ATTRIBUTION"
             git diff --stat -- attribution/DEPENDENCY_ATTRIBUTION
+            echo "Packages added (>), removed (<) or changed:"
+            diff <(git show HEAD:attribution/DEPENDENCY_ATTRIBUTION | jq -r '.[] | "\(.Name) \(.Version)"') \
+              <(jq -r '.[] | "\(.Name) \(.Version)"' attribution/DEPENDENCY_ATTRIBUTION) || true
             exit 1
           fi
 
