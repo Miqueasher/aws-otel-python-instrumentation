@@ -84,9 +84,9 @@ compiled (for example a Rust crate linked into `/bin/cp`), tell the user before 
 
 ## Known limitations
 
-- The file is updated only when a PR changes dependency inputs. An upstream release of an unpinned transitive
-  dependency can change what the image and layer install, including adding a package, without any PR. Running the
-  generator picks this up.
+- An upstream release of an unpinned transitive dependency can change what the image and layer install, including
+  adding a package, without any PR. From then on the drift check fails every PR until someone regenerates and commits
+  the file. The nightly regenerates only when it bumps a pin.
 - The generator scans the Docker image's install (Python 3.11). The Lambda layer (Python 3.14) installs a subset of the
   same packages, but nothing checks that it resolves the same versions.
 
@@ -113,5 +113,6 @@ The tools the Python scan installs are hash-pinned in `scripts/attribution/requi
 ## How validation works
 
 `validate_dependency_attribution.sh` checks that every entry has a known license and license text, and that every
-license is in `allow-licenses` in `.github/allowed-licenses.yml`. SPDX expressions are evaluated: `MIT OR Apache-2.0`
-needs either side allowed, `AND` needs both. It exits 1 on any failure.
+license is in `allow-licenses` or `baseline-licenses` in `.github/allowed-licenses.yml`. SPDX expressions are
+evaluated: `MIT OR Apache-2.0` needs either side allowed, `AND` needs both. It exits 1 on any failure, including a file
+with no entries.
