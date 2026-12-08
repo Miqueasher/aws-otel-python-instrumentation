@@ -191,6 +191,41 @@ jobs:
           trivyignore-file: .github/trivy/pr-build.trivyignore.yaml
           platforms: linux/amd64
 
+  # attribution/DEPENDENCY_ATTRIBUTION ships in the image and Lambda layer. Check its licenses, and that a PR changing
+  # what they install also commits the regenerated file. See attribution/README.md.
+  dependency-attribution:
+    # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-python-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
+    # Skip on draft PRs; it doesn't affect the attribution.
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repo @ SHA - ${{ github.sha }}
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 #5.0.0
+
+      - name: Test attribution scripts
+        run: python3 -m unittest discover -s scripts/attribution/tests -t scripts/attribution
+
+      - name: Check committed attribution matches regeneration
+        run: |
+          scripts/generate_dependency_attribution.sh
+          status=0
+          for file in attribution/DEPENDENCY_ATTRIBUTION attribution/DEPENDENCY_ATTRIBUTION_LAMBDA; do
+            if ! git diff --quiet -- "$file"; then
+              echo "::error::committed file differs from regeneration: $file"
+              git diff --stat -- "$file"
+              echo "Packages added (>), removed (<) or changed:"
+              diff <(git show "HEAD:$file" | jq -r '.[] | "\(.Name) \(.Version)"') \
+                <(jq -r '.[] | "\(.Name) \(.Version)"' "$file") || true
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Validate dependency licenses
+        run: scripts/validate_dependency_attribution.sh .github/allowed-licenses.yml
+
   unit-tests:
     # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-python-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:large"]', github.run_id, github.run_attempt)) }}
@@ -321,7 +356,7 @@ jobs:
   all-pr-checks-pass:
     # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-python-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
-    needs: [static-code-checks, lint, spotless, unit-tests, cloudwatch-plugin-otel-unit-tests, build-wheel, build-cloudwatch-plugin-otel, build-and-scan-image, contract-tests, build-lambda]
+    needs: [static-code-checks, lint, spotless, unit-tests, cloudwatch-plugin-otel-unit-tests, build-wheel, build-cloudwatch-plugin-otel, build-and-scan-image, contract-tests, build-lambda, dependency-attribution]
     if: always()
     steps:
       - name: Checkout to get workflow file

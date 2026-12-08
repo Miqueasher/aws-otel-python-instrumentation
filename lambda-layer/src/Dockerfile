@@ -17,7 +17,10 @@ RUN mkdir -p /build && \
   mv otel-instrument /build && \
   python3 -m compileall /build/python && \
   chmod 755 /build/otel-instrument && \
-  rm -rf /build/python/urllib3*
+  rm -rf /build/python/urllib3* && \
+  mkdir -p /build/attribution && \
+  mv attribution/SOURCE_CODE_COMPLIANCE /build/attribution/ && \
+  mv attribution/DEPENDENCY_ATTRIBUTION_LAMBDA /build/attribution/DEPENDENCY_ATTRIBUTION
 
 FROM public.ecr.aws/sam/build-python3.13 AS python313
 
@@ -36,6 +39,6 @@ COPY --from=python313 /build /build
 RUN python3 -m compileall /build/python
 
 RUN cd /build && \
-  zip -r aws-opentelemetry-python-layer.zip otel-instrument python
+  zip -r aws-opentelemetry-python-layer.zip otel-instrument python attribution
 
 CMD ["cp", "/build/aws-opentelemetry-python-layer.zip", "/out/aws-opentelemetry-python-layer.zip"]
