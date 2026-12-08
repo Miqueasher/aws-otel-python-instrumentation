@@ -41,8 +41,11 @@ tar -C "$REPO_ROOT/lambda-layer/src" --exclude=./build --exclude=./.tox --exclud
     | tar -C "$LAMBDA_CONTEXT" -xf -
 cp -R "$REPO_ROOT/aws-opentelemetry-distro" "$REPO_ROOT/attribution" "$LAMBDA_CONTEXT/"
 # The layer's Dockerfile ships this file; a first run has none yet.
-[ -f "$LAMBDA_CONTEXT/attribution/DEPENDENCY_ATTRIBUTION_LAMBDA" ] || echo '[]' > "$LAMBDA_CONTEXT/attribution/DEPENDENCY_ATTRIBUTION_LAMBDA"
-docker build --quiet --target python314 -t "$LAMBDA_IMAGE_TAG" "$LAMBDA_CONTEXT" > /dev/null
+LAMBDA_FILE="$LAMBDA_CONTEXT/attribution/DEPENDENCY_ATTRIBUTION_LAMBDA"
+[ -f "$LAMBDA_FILE" ] || echo '[]' > "$LAMBDA_FILE"
+# The layer installs its packages in its Dockerfile's first stage (python314 today).
+LAMBDA_STAGE=$(awk '$1 == "FROM" && $3 == "AS" { print $4; exit }' "$REPO_ROOT/lambda-layer/src/Dockerfile")
+docker build --quiet --target "$LAMBDA_STAGE" -t "$LAMBDA_IMAGE_TAG" "$LAMBDA_CONTEXT" > /dev/null
 docker run --rm -v "$REPO_ROOT:/repo:ro" "$LAMBDA_IMAGE_TAG" \
     /repo/scripts/attribution/python_attribution.sh /build/python > "$TEMP_LAMBDA"
 

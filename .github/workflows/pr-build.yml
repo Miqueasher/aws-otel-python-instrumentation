@@ -191,8 +191,9 @@ jobs:
           trivyignore-file: .github/trivy/pr-build.trivyignore.yaml
           platforms: linux/amd64
 
-  # attribution/DEPENDENCY_ATTRIBUTION ships in the image and Lambda layer. Check its licenses, and that a PR changing
-  # what they install also commits the regenerated file. See attribution/README.md.
+  # attribution/DEPENDENCY_ATTRIBUTION ships in the image and attribution/DEPENDENCY_ATTRIBUTION_LAMBDA in the Lambda
+  # layer. Check their licenses, and that a PR changing what they install also commits the regenerated files. See
+  # attribution/README.md.
   dependency-attribution:
     # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-python-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}

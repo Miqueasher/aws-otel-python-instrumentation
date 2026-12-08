@@ -31,7 +31,7 @@ The same for the Lambda layer, which installs its own set of packages and has no
 
 ### PyPi/NPM/NuGet Packages
 - Thin artifacts: attribute copied code within ADOT repo that is vended in the package
-- File: `SOURCE_CODE_COMPLIANCE`
+- File: `SOURCE_CODE_COMPLIANCE` (the PyPI wheel doesn't include it yet)
 
 ### Docker Images
 - Fat artifacts: attribute copied code **AND** installed dependencies
@@ -77,8 +77,9 @@ version, then edit the package's entry in the file the log names: set `License` 
 
 ### License needs approval
 
-Stop. Tell the developer this license needs approval before the PR can merge. Do not edit
-`.github/allowed-licenses.yml` and do not add, remove, or replace the dependency.
+The package's license hasn't been approved yet, and the PR can't merge until it is. Ask a maintainer to get the
+license approved, and include the package name, version, license, and URL from the job's log. Don't add the license
+to `.github/allowed-licenses.yml` yourself, and don't add, remove, or replace the dependency to get past the check.
 
 ### Weak copyleft (a notice, not a failure)
 
