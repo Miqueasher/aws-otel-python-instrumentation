@@ -84,8 +84,9 @@ to `.github/allowed-licenses.yml` yourself, and don't add, remove, or replace th
 ### Weak copyleft (a notice, not a failure)
 
 Validation lists MPL, EPL, CDDL, and LGPL dependencies. They are allowed unmodified, but their source must be
-available to recipients. Python packages ship as source in the image and layer, which covers them. If a new one ships
-compiled (for example a Rust crate linked into `/bin/cp`), tell the user before merging.
+available to recipients. Python packages ship as source in the image and layer, which covers them. If your PR adds one
+that ships compiled (for example a Rust crate linked into `/bin/cp`), point it out to a maintainer in the PR before it
+merges, so they can decide how to make its source available.
 
 ## Known limitations
 
