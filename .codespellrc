@@ -1,4 +1,4 @@
 [codespell]
 # skipping auto generated folders
-skip = ./.tox,./.mypy_cache,./target,*/LICENSE,./venv,*/sql_dialect_keywords.json,./scripts/attribution/static,./attribution/DEPENDENCY_ATTRIBUTION
+skip = ./.tox,./.mypy_cache,./target,*/LICENSE,./venv,*/sql_dialect_keywords.json,./scripts/attribution/static,./attribution/DEPENDENCY_ATTRIBUTION,./attribution/DEPENDENCY_ATTRIBUTION_LAMBDA
 ignore-words-list = afterall,assertIn,asend,crate,SEH,dependant

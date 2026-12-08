@@ -5,9 +5,8 @@ set -e
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 REPO_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
-ATTRIBUTION_FILE="$REPO_ROOT/attribution/DEPENDENCY_ATTRIBUTION"
-# Shown in messages relative to the repository root, the same on every machine.
-ATTRIBUTION_NAME=attribution/DEPENDENCY_ATTRIBUTION
+# One file per artifact; shown in messages relative to the repository root, the same on every machine.
+ATTRIBUTION_NAMES="attribution/DEPENDENCY_ATTRIBUTION attribution/DEPENDENCY_ATTRIBUTION_LAMBDA"
 
 usage() {
     echo "Usage: $0 <license-config.yml>"
@@ -26,15 +25,20 @@ if [ ! -f "$CONFIG_FILE" ]; then
     exit 1
 fi
 
-if [ ! -f "$ATTRIBUTION_FILE" ]; then
-    echo "Error: Attribution file not found: $ATTRIBUTION_NAME"
-    exit 1
-fi
+failed=0
+for name in $ATTRIBUTION_NAMES; do
+    if [ ! -f "$REPO_ROOT/$name" ]; then
+        echo "Error: Attribution file not found: $name"
+        exit 1
+    fi
 
-echo "Validating dependency licenses..."
+    echo "Validating dependency licenses in $name..."
 
-# Checks every license string, including SPDX expressions such as "MIT OR Apache-2.0", against the allow list.
-if python3 "$SCRIPT_DIR/attribution/check_licenses.py" "$CONFIG_FILE" "$ATTRIBUTION_FILE"; then
+    # Checks every license string, including SPDX expressions such as "MIT OR Apache-2.0", against the allow list.
+    python3 "$SCRIPT_DIR/attribution/check_licenses.py" "$CONFIG_FILE" "$REPO_ROOT/$name" || failed=1
+done
+
+if [ "$failed" -eq 0 ]; then
     echo "✅ All dependency licenses are valid and allowed"
     exit 0
 else

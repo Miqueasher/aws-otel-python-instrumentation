@@ -85,7 +85,7 @@ jobs:
     - name: Regenerate dependency attribution
       run: |
         if ! git diff --quiet && ! scripts/generate_dependency_attribution.sh; then
-          echo "::warning::Couldn't regenerate attribution/DEPENDENCY_ATTRIBUTION." \
+          echo "::warning::Couldn't regenerate attribution/DEPENDENCY_ATTRIBUTION and DEPENDENCY_ATTRIBUTION_LAMBDA." \
             "The bump PR's dependency-attribution check will flag it."
         fi
 

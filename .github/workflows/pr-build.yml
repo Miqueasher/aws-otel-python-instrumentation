@@ -210,14 +210,18 @@ jobs:
       - name: Check committed attribution matches regeneration
         run: |
           scripts/generate_dependency_attribution.sh
-          if ! git diff --quiet -- attribution/DEPENDENCY_ATTRIBUTION; then
-            echo "::error::committed file differs from regeneration: attribution/DEPENDENCY_ATTRIBUTION"
-            git diff --stat -- attribution/DEPENDENCY_ATTRIBUTION
-            echo "Packages added (>), removed (<) or changed:"
-            diff <(git show HEAD:attribution/DEPENDENCY_ATTRIBUTION | jq -r '.[] | "\(.Name) \(.Version)"') \
-              <(jq -r '.[] | "\(.Name) \(.Version)"' attribution/DEPENDENCY_ATTRIBUTION) || true
-            exit 1
-          fi
+          status=0
+          for file in attribution/DEPENDENCY_ATTRIBUTION attribution/DEPENDENCY_ATTRIBUTION_LAMBDA; do
+            if ! git diff --quiet -- "$file"; then
+              echo "::error::committed file differs from regeneration: $file"
+              git diff --stat -- "$file"
+              echo "Packages added (>), removed (<) or changed:"
+              diff <(git show "HEAD:$file" | jq -r '.[] | "\(.Name) \(.Version)"') \
+                <(jq -r '.[] | "\(.Name) \(.Version)"' "$file") || true
+              status=1
+            fi
+          done
+          exit "$status"
 
       - name: Validate dependency licenses
         run: scripts/validate_dependency_attribution.sh .github/allowed-licenses.yml

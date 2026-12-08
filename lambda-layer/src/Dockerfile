@@ -19,7 +19,8 @@ RUN mkdir -p /build && \
   chmod 755 /build/otel-instrument && \
   rm -rf /build/python/urllib3* && \
   mkdir -p /build/attribution && \
-  mv attribution/SOURCE_CODE_COMPLIANCE attribution/DEPENDENCY_ATTRIBUTION /build/attribution/
+  mv attribution/SOURCE_CODE_COMPLIANCE /build/attribution/ && \
+  mv attribution/DEPENDENCY_ATTRIBUTION_LAMBDA /build/attribution/DEPENDENCY_ATTRIBUTION
 
 FROM public.ecr.aws/sam/build-python3.13 AS python313
 
